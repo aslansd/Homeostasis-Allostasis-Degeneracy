@@ -1,223 +1,152 @@
-# Homeostasis, Allostasis and Degeneracy
+# Wanting What Is Needed: Degeneracy and Mechanistic Underdetermination in Homeostatic and Allostatic Motivation
 
-**Wanting what is needed: degeneracy in the causal mechanisms of homeostatic and allostatic motivation**
+Official simulation, analysis, and manuscript repository accompanying:
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/aslansd/Homeostasis-Allostasis-Degeneracy/blob/main/Homeostasis_Allostasis_Degeneracy.ipynb)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
-
-A single self-contained notebook that evolves small artificial agents whose only
-selection pressure is **staying alive**, and then asks what mechanism they
-actually acquired.
-
-Motivation in organisms is not supplied by an external reward signal. It derives
-from the need to hold essential physiological variables inside a viability zone,
-which is why water is worth something to a dehydrated animal and nothing to a
-sated one. Grounding artificial agents in the same constraint is an attractive
-route to autonomy, but it raises a question that is rarely asked: if motivation
-is allowed to *emerge* rather than being engineered, how do we establish which
-mechanism an agent ended up with?
-
-**The short answer: you often can't, from behaviour alone.** Half of the viable
-agents evolved here regulate their bodies as well as any interoceptive
-controller and would pass any behavioural test administered in the environment
-they evolved in — yet nothing in them represents a need. They are open-loop
-rhythms that happen to work. They collapse the moment the metabolism changes.
+> **Wanting what is needed: degeneracy and mechanistic underdetermination in homeostatic and allostatic motivation**  
+> Aslan Satary Dizaji
+> *Turan-Cybernetics, NeuroAILab, AutocurriculaLab, LangTechAI, Tehran 1991733163, Iran*  
+> Contact: `aslansatary@gmail.com`
 
 ---
 
-## Quick start
+## Overview
 
-Click the Colab badge above, or open `Homeostasis_Allostasis_Degeneracy.ipynb`
-in Jupyter and run all cells.
+In biological organisms, motivation does not originate from an externally defined scalar reward function; it emerges from the requirement to maintain essential physiological variables inside a bounded viability zone $\mathcal{V} = (0, 1]^2$. Grounding artificial agents in this same pure-viability constraint exposes a foundational inverse problem for adaptive cybernetics: **when viable behaviour evolves rather than being hand-engineered, how can we tell which internal control mechanism an agent actually acquired?**
 
-**No installation is required.** The notebook uses only NumPy, SciPy, pandas,
-Matplotlib and NetworkX, all of which ship with Colab. The actual-causation
-machinery is implemented from scratch, so [PyPhi](https://github.com/wmayner/pyphi)
-is *not* a dependency — it is needed only for the optional cross-check in
-Section 8.2.
+We investigate this question by evolving small, exhaustively analysable deterministic logic-gate networks (**Markov brains**) on a circular two-resource foraging environment (`HomeoTrack`) under a $2 \times 2$ factorial design crossing:
+1. **Regulatory demand:** Stationary homeostatic foraging (**H**) vs. cued periodic closure of one resource requiring anticipatory allostatic overfilling (**A**).
+2. **Interoceptive access:** Direct internal deficit sensors present (**I**) vs. experimentally clamped off (**N**).
 
-With the default settings (12 evolutions × 4 conditions, 500 generations,
-population 80) the full sweep takes roughly 25 minutes on a free Colab CPU
-runtime. Reduce `N_RUNS` or `GENERATIONS` in Section 10 for a quicker look.
-Evolution is deterministic given the seeds, so the numbers below reproduce
-exactly.
+Across **120 independent evolutionary runs** (30 per condition; 500 generations; population size 80), **84 champions** achieved full viability (surviving all 3 evaluation lives with fitness $f > 0.90$), yielding **900 within-condition pairs** analysed across five complementary levels:
+1. **Behaviour & Ultrastability:** Alignment- and chirality-invariant sequence distances (Hamming, Myers bit-parallel Levenshtein, physiological trajectory distance), anticipatory overfilling, and out-of-distribution perturbation assays of Ashby's ultrastability.
+2. **Effective Connectome Structure:** Pruned directed wiring inferred directly from each agent's conditioned transition probability matrix (TPM), including largest strongly connected component ($\mathrm{LSCC}$) size.
+3. **Endogenous Autonomy ($A_k^S$):** Sensor-conditioned autonomy across sensory history lengths $k \in \{1, \dots, 14\}$ following Bertschinger et al. (2008) and Albantakis (2021).
+4. **Exact Actual Causation & Motivational Modulation ($\mathrm{MMI}$):** Full interventional actual-causation accounts following Albantakis et al. (2019), Shapley credit assignment across motor subsets, row-normalised and shared-row $L_1$ causal-profile distances, need-conditioned causal profiles, and the **Motivational Modulation Index ($\mathrm{MMI}$)**—validated link by link against **PyPhi 1.2.0** ($\max \lvert \Delta \rvert = 0.000$).
+5. **Out-of-Distribution Perturbations:** Unannounced physiological shock ($\Delta x_1 = -0.30$), spatial displacement ($+7$ cells), and sustained $+80\%$ metabolic depletion challenge.
 
-## The model
+---
 
-Each agent carries two **essential variables** $x(t) \in [0,1]^2$ that deplete
-autonomously and are replenished only by acting on the world. It is viable while
-$x(t) \in (0,1]^2$; reaching $x_i \le 0$ ends the life.
+## Experimental Design (`HomeoTrack`)
 
-The **drive** is the squared distance from a setpoint,
+Agents forage on a deterministic 24-cell circular track containing **Patch A** (cells $0, 1, 2$; replenishes $x_1$) and **Patch B** (cells $12, 13, 14$; replenishes $x_2$). Both variables start at the setpoint $x^* = 0.75$, deplete at $\delta = 0.012$ per step, and replenish by $+0.075$ per ingestive step on an open patch. Evolutionary fitness depends exclusively on cumulative viability over $N_{\mathrm{lives}} = 3$ lives of $T = 180$ steps initialised at cells $(6, 18, 1)$—with no external reward signal supplied to either evolution or the controller.
 
-```math
-D(x) = \sum_i w_i\,|x_i - x_i^{\ast}|^{2}, \qquad x^{\ast} = 0.75
+| Condition | Regulatory Demand | Interoception | Active Sensors | Clamped ($= 0$) | Viable Agents ($f > 0.90$) | Within-Condition Pairs |
+| :--- | :--- | :--- | :--- | :--- | :---: | :---: |
+| **H-I** | Stationary (Patch A always open) | Present ($x_i < 0.70$) | $S_1, S_2, S_3, S_4$ | $S_5$ | $29 / 30$ ($96.7\%$) | $406$ |
+| **H-N** | Stationary (Patch A always open) | Absent (open-loop) | $S_1, S_2$ | $S_3, S_4, S_5$ | $17 / 30$ ($56.7\%$) | $136$ |
+| **A-I** | Allostatic ($26$-step Patch A closure, $10$-step cue) | Present ($x_i < 0.70$) | $S_1, S_2, S_3, S_4, S_5$ | None | $23 / 30$ ($76.7\%$) | $253$ |
+| **A-N** | Allostatic ($26$-step Patch A closure, $10$-step cue) | Absent (open-loop) | $S_1, S_2, S_5$ | $S_3, S_4$ | $15 / 30$ ($50.0\%$) | $105$ |
+| **Total** | | | | | **$84 / 120$ ($70.0\%$)** | **$900$** |
+
+---
+
+## Main Findings
+
+### 1. Equivalent Undisturbed Viability via Opposite Internal Mechanisms
+* **In-distribution viability:** Open-loop (**N**) agents preserve undisturbed viability nearly as effectively as interoceptive (**I**) agents ($f = 0.956$ vs. $0.962$, $\Delta f = +0.006$, $95\%$ CI $[-0.002, +0.014]$, $p = 0.044$), though interoception substantially boosts evolutionary evolvability ($86.7\%$ vs. $53.3\%$).
+* **Allostatic anticipation:** Agents in **A** conditions spontaneously evolve anticipatory overfilling above $x^* = 0.75$ during the 10-step cue window ($\mathcal{A} = +0.096 \pm 0.089$, one-sided Wilcoxon $p = 1.57 \times 10^{-8}$), with cue sensor $S_5$ acquiring causal motor power exclusively in **A** ($\alpha_c(S_5 \prec \mathcal{M}) = 0.150$ vs. $0.000$, $p = 5.73 \times 10^{-7}$).
+* **Endogenous autonomy ($A_k^S$):** Deprived of interoception, **N** agents rely on internal oscillatory timing loops with roughly twice the short-horizon endogenous autonomy ($A_1^S = 1.814$ vs. $0.912$ bits, $r_{\mathrm{rb}} = -0.83$, $p = 2.27 \times 10^{-10}$; $A_{14}^S = 0.080$ vs. $0.018$ bits, $p = 2.75 \times 10^{-4}$) and larger recurrent loops ($\mathrm{LSCC} = 2.88$ in **H-N**, $2.53$ in **A-N** vs. $1.62$ in **H-I**, $1.74$ in **A-I**).
+* **Motivational causal modulation ($\mathrm{MMI}$):** Interoceptive agents reconfigure motor causation between satiety and deficit more than twice as strongly as open-loop agents ($\mathrm{MMI} = 0.065$ vs. $0.028$, $p = 3.58 \times 10^{-4}$; active-unit $\mathrm{MMI}_{\mathrm{active}} = 0.069$ vs. $0.038$, $p = 7.45 \times 10^{-3}$).
+
+### 2. Only Need-Gated Agents Exhibit Ashby's Ultrastability
+* Under an unannounced sustained **$+80\%$ increase in metabolic depletion rate** on $x_1$ from $t = 60$, interoceptive agents survive **$47.4\%$** of challenged lives ($58.6\%$ **H-I**, $33.3\%$ **A-I**) compared with only **$3.1\%$** for open-loop agents ($5.9\%$ **H-N**, $0.0\%$ **A-N**; $r_{\mathrm{rb}} = +0.56$, $p = 8.04 \times 10^{-7}$).
+* By contrast, mild one-off perturbations (single physiological shock $\Delta x_1 = -0.30$ or $+7$-cell spatial shift) do not separate the groups ($p = 0.238$ and $p = 0.666$), confirming that only a parametric metabolic shift demanding dwell-ratio reorganisation cleanly assays ultrastability.
+
+### 3. Universal Degeneracy and Behaviour–Mechanism Underdetermination
+* **Universal structural & causal uniqueness:** All $84/84$ viable agents possess distinct effective connectome signatures, and $0/900$ within-condition pairs share an identical causal profile ($L_1^{\mathrm{raw}} = 0$).
+* **Genuine allostatic degeneracy expansion:** Even after controlling for active-sensor state-space dimensionality via row-normalised causal-profile distance $L_1^{\mathrm{row}} \in [0, 6]$, allostatic agents diverge significantly more per transition type than stationary agents ($2.168$ vs. $1.652$, $p = 1.04 \times 10^{-27}$; shared-row $L_1^{\mathrm{shared}} = 2.305$ vs. $1.705$, $p = 1.22 \times 10^{-26}$).
+* **Behaviour strongly underdetermines mechanism:** Even under the strongest alignment- and chirality-invariant behavioural edit distance ($d_{\mathrm{Lev}}^{\mathrm{chir}}$), behavioural similarity explains less than **$16\%$** of mechanistic variance ($r = +0.398$, $\rho = +0.400$, $R^2 = 0.158$) overall—and virtually none among open-loop controllers ($r = +0.071$ in **H-N**, $r = +0.019$ in **A-N**). Physiological trajectory distance ($d_{\mathrm{phys}}$) correlates with $L_1^{\mathrm{row}}$ at only $r = +0.081$ ($p = 0.015$).
+
+| Condition | $d_{\mathrm{Ham}}$ | $d_{\mathrm{Ham}}^{\mathrm{chir}}$ | $d_{\mathrm{Lev}}^{\mathrm{chir}}$ | $d_{\mathrm{phys}}$ | Distinct Connectomes | $L_1^{\mathrm{raw}}$ | $L_1^{\mathrm{row}} \in [0,6]$ | $L_1^{\mathrm{shared}}$ | Jaccard |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **H-I** ($n=29$) | $0.656$ | $0.459$ | $0.250$ | $0.260$ | $29/29$ | $44.0 \pm 18.5$ | $1.65 \pm 0.62$ | $1.73$ | $0.466$ |
+| **H-N** ($n=17$) | $0.607$ | $0.482$ | $0.283$ | $0.300$ | $17/17$ | $12.2 \pm 5.7$ | $1.65 \pm 0.64$ | $1.62$ | $0.679$ |
+| **A-I** ($n=23$) | $0.665$ | $0.513$ | $0.350$ | $0.298$ | $23/23$ | $85.4 \pm 26.9$ | $2.26 \pm 0.63$ | $2.52$ | $0.362$ |
+| **A-N** ($n=15$) | $0.643$ | $0.483$ | $0.323$ | $0.319$ | $15/15$ | $28.9 \pm 11.2$ | $1.94 \pm 0.61$ | $1.80$ | $0.484$ |
+
+---
+
+## Validation Against PyPhi 1.2.0
+
+The self-contained actual-causation engine was validated link by link against **PyPhi 1.2.0** (`pyphi.actual.Transition.find_mip` and `find_causal_link` at `config.PRECISION = 6`):
+* **8 random Markov brains** ($2$ per condition, $3$ transitions each, $3$ non-empty motor subsets): **$2{,}538 / 2{,}538$** individual links and **$72 / 72$** maximal causal links matched identically ($\max \lvert \Delta \rvert = 0.000$).
+* **Top 12 evolved champions** ($3$ per condition, $3$ transitions each): **$6{,}405 / 6{,}405$** individual cause/effect links ($1{,}320$ in **H-I**, $1{,}224$ in **H-N**, $2{,}589$ in **A-I**, $1{,}272$ in **A-N**) and **$108 / 108$** maximal causal links matched identically ($\max \lvert \Delta \rvert = 0.000$).
+
+---
+
+## Repository Structure
+
+```text
+Homeostasis-Allostasis-Degeneracy/
+├── Homeostasis_Allostasis_Degeneracy_v2_2.ipynb   # Complete self-contained simulation, analysis, & plotting notebook
+├── outputs_v2/                                    # Generated vector figures, checkpoints, and summary tables
+│   ├── fig1_schematic.pdf                         # Fig. 1: HomeoTrack task & 11-node Markov brain schematic
+│   ├── fig2_evolution_allostasis.pdf              # Fig. 2: Fitness trajectories & population-averaged anticipation
+│   ├── fig3_mechanisms.pdf                        # Fig. 3: Autonomy A_k^S, MMI, metabolic survival, L1^row
+│   ├── fig4_causal_decoupling.pdf                 # Fig. 4: Need-conditioned profile, A-I heatmap, decoupling scatter
+│   └── evolved_records_paper_v2_n30_g500.pkl      # Saved checkpoint of all 120 evolved genomes & metrics
+├── manuscript/                                    # LaTeX manuscript sources
+│   ├── manuscript.tex                             # Self-contained XeLaTeX/LuaLaTeX/pdfLaTeX version
+│   ├── sn-article.tex                             # Springer Nature (sn-jnl) submission version
+│   └── sn-bibliography.bib                        # BibTeX references
+└── README.md
 ```
 
-so over-consumption is as costly as deficit. The **motivational salience** of an
-outcome $o$ that would change the body by $\Delta_o$ is the drive reduction it
-affords,
+---
 
-```math
-m(o \mid x) = D(x) - D(x \oplus \Delta_o)
+## Reproduction Instructions
+
+### Requirements
+The full simulation, statistical analysis, and figure-generation pipeline relies solely on standard scientific Python packages:
+* Python $\ge 3.10$
+* `numpy`, `scipy`, `pandas`, `matplotlib`, `networkx`
+* *(Optional, validation cell only)* `pyphi==1.2.0`
+
+Install core dependencies:
+```bash
+pip install numpy scipy pandas matplotlib networkx jupyter
 ```
 
-a function of *need*, not of the outcome: the same ingestive act is appetitive
-under deficit and aversive under surfeit. Fitness is nothing but cumulative
-viability,
+### Running the Notebook
+1. Launch Jupyter:
+   ```bash
+   jupyter notebook Homeostasis_Allostasis_Degeneracy_v2_2.ipynb
+   ```
+2. **Fast reproduction from checkpoint:** If `outputs_v2/evolved_records_paper_v2_n30_g500.pkl` is present, the analysis and plotting cells load the 120 evolved genomes directly and regenerate all tables, statistics, and publication PDFs (`fig1`–`fig4`) in seconds.
+3. **Full de novo evolution:** Run all cells from scratch (or delete/rename the checkpoint file) to re-evolve all 120 runs across the 4 conditions using the fixed deterministic seeds recorded in the notebook.
 
-```math
-f = \frac{1}{T}\sum_t \mathbb{1}[\text{alive at } t]\left(1 - \frac{D(x(t))}{D_{\max}}\right)
-```
+### Compiling the Manuscript
+* **Standalone compilation** (works with `xelatex`, `lualatex`, or `pdflatex` without external `.cls` or `.bib` files; automatically embeds PDFs from `./` or `outputs_v2/`):
+  ```bash
+  xelatex manuscript.tex
+  xelatex manuscript.tex
+  ```
+* **Springer Nature (`sn-jnl`) compilation:** Place `sn-article.tex`, `sn-bibliography.bib`, `sn-jnl.cls`, `sn-basic.bst`, and the `outputs_v2/` figures together and run:
+  ```bash
+  pdflatex sn-article
+  bibtex sn-article
+  pdflatex sn-article
+  pdflatex sn-article
+  ```
 
-No reward is defined anywhere, for the agent or for the evolutionary algorithm.
-
-**Allostasis** is regulation of the *expected future* deviation. Given a
-predictive context $c$, the anticipatory drive
-$D_A(x,c) = \mathbb{E}\left[\sum_k \gamma^k D(x_{t+k}) \mid x, c, \pi\right]$
-is minimised at a context-shifted setpoint
-
-```math
-x^{\ast}_{A}(c) = \arg\min_x D_A(x,c) = x^{\ast} + \Delta(c)
-```
-
-so paying a present homeostatic cost to avoid a larger future one is exactly
-"wanting what is needed *before* it is needed".
-
-### Agents and design
-
-Agents are **Markov brains**: networks of genetically encoded deterministic
-logic gates in which both the wiring and the individual node functions evolve.
-Four hidden units, five sensors, two motors (stay / left / right / ingest).
-They forage on a circular 24-cell track carrying two spatially separated
-resource patches, each replenishing one essential variable — so viability
-requires leaving a patch once sated and travelling to the other.
-
-A 2×2 design crosses two factors:
-
-| | **H** — stationary world | **A** — patch A closes for 26 steps, cued 10 steps ahead |
-|---|---|---|
-| **I** — interoceptive sensors report $x_i < \theta$ | H-I | A-I |
-| **N** — those sensors clamped off | H-N | A-N |
-
-Without interoception an agent has no access to its own needs and must regulate
-open-loop. Under allostatic demand, surviving the closure near the setpoint
-requires an anticipatory upward shift of the target level of $x_1$.
-
-## Two new measures
-
-**Need-conditioned causal profile.** Transitions are partitioned by
-physiological state (sated vs. deficit) and a causal profile computed for each,
-making explicit how causal contributions redistribute with need.
-
-**Motivational Modulation Index.** A causal reading of motivated behaviour:
-action selection whose *causal organisation* is reconfigured by need, rather
-than merely correlated with it.
-
-```math
-\mathrm{MMI} = \frac{1}{|U|}\sum_{U \in S \cup H}\Big|\bar{\alpha}_c(U \prec M \mid \text{deficit}) - \bar{\alpha}_c(U \prec M \mid \text{sated})\Big|
-```
-
-Here $\alpha_c(U \prec M)$ is the causal contribution of unit $U$ to the motor
-state, obtained from the actual-causation framework and distributed over units
-by Shapley value.
-
-## Results
-
-Of 48 evolved agents, 36 were **viable** (survived every life with $f > 0.90$):
-12/12 in H-I, 10/12 in A-I, 7/12 in each N condition.
-
-| Finding | Numbers |
-|---|---|
-| Allostasis is costly, and real | fitness 0.948 vs. 0.970 (*p* = 8.5×10⁻⁵); anticipatory overfill before closure *p* = 3.8×10⁻⁴; cue acquires causal power over motors only where informative, $\alpha_c$ = 0.129 vs. 0 (*p* = 0.002) |
-| Interoception is **not** needed to regulate well | fitness 0.961 vs. 0.958 (*p* = 0.32); within the stationary condition, 0.9706 vs. 0.9690 (*p* = 0.23) |
-| …but the mechanism is different | $A^S_1$ = 1.00 vs. 1.82 bits (*p* = 1.1×10⁻⁴) — agents without interoception generate the missing information endogenously and run internal clocks |
-| **Only need-gated agents are ultrastable** | **44% vs. 0% survival under an unannounced metabolic challenge (*p* = 5.9×10⁻⁴)** |
-| Every viable agent is computationally unique | 0 identical causal profiles among 153 within-condition pairs |
-| Degeneracy grows with regulatory demand | mean $L_1$ profile distance 86.2 (A-I) vs. 38.4 (H-I); A vs. H *p* = 5.1×10⁻⁹ |
-| Behaviour underdetermines mechanism | *r* = 0.13 between behavioural and causal-profile distance; among the 10% most behaviourally similar pairs the profile distance still spans 12.0–80.4 |
-
-Degeneracy at three levels among viable agents:
-
-| Condition | *n* | behavioural dist. | structural classes | $L_1$ mean ± sd | $L_1$ min | identical pairs |
-|---|---|---|---|---|---|---|
-| H-I | 12 | 0.65 | 12 | 38.4 ± 15.5 | 14.3 | 0 |
-| H-N | 7 | 0.64 | 7 | 10.5 ± 4.6 | 1.4 | 0 |
-| A-I | 10 | 0.61 | 10 | 86.2 ± 33.3 | 20.5 | 0 |
-| A-N | 7 | 0.67 | 7 | 27.3 ± 9.7 | 9.2 | 0 |
-
-The **metabolic challenge** is the decisive test: from *t* = 60 the depletion
-rate of $x_1$ rises by 80% for the rest of the life. It cannot be absorbed by
-repeating the same cycle, because the agent must now spend more time ingesting.
-A rhythm tuned to one depletion rate cannot retune itself; a controller gated by
-its own deficit signal lingers at the patch for as long as the deficit persists.
-This is Ashby's test of ultrastability in its strongest form.
-
-## What is in the notebook
-
-| Section | Contents |
-|---|---|
-| 1 | Formal framework: drive, motivational salience, allostatic setpoint |
-| 2 | Markov brains: genome, logic gates, TPM, connectome |
-| 3 | The `HomeoTrack` environment and the 2×2 design |
-| 4 | Artificial evolution on pure viability |
-| 5 | Behavioural degeneracy and the perturbation tests |
-| 6 | Structural degeneracy |
-| 7 | Interoceptive autonomy $A^S_k$ |
-| 8 | Actual causation: causal profiles, MMI, computational degeneracy |
-| 8.2 | Optional validation against PyPhi |
-| 9–11 | Analysis sweep, statistics, figures |
-| 12 | Inspect a single agent: connectome, regulation trace, causal account |
-
-## Validation against PyPhi
-
-The actual-causation code is a from-scratch reimplementation, so it is checked
-against the reference implementation. Setting `RUN_PYPHI_CHECK = True` in
-Section 8.2 installs PyPhi 1.2.0, embeds each brain in a `pyphi.Network`, forms
-the corresponding `pyphi.actual.Transition`, and compares $\alpha$ link by link
-against `find_mip`, plus the maximal causal links against `find_causal_link`.
-
-Agreement is exact: **10,923 individual links and 108 maximal causal links**
-across twelve evolved agents, and 2,538 links over random brains. The
-implementation also reproduces the canonical values of Albantakis et al. (2019):
-COPY = 1 bit, AND with both inputs on = 1 bit split 0.5/0.5 by Shapley value,
-OR(1,0) = log₂(4/3) = 0.415.
-
-Two conventions matter and are easy to get wrong:
-
-1. **Repertoires factorise.** Purview nodes (effect direction) and mechanism
-   nodes (cause direction) are treated as conditionally independent "virtual
-   elements", so an effect repertoire is a *product* over purview nodes and a
-   cause repertoire a *normalised product* over mechanism nodes. Using the exact
-   joint instead agrees for single-node purviews but not in general.
-2. **PyPhi rounds** $\alpha$ to `config.PRECISION` (6 decimals), so agreement
-   must be assessed at that tolerance rather than at machine epsilon.
+---
 
 ## Citation
 
-A manuscript based on this code is in preparation. In the meantime, please cite
-the repository and the work it builds on:
+If you use this code, dataset, or analytical framework in your work, please cite:
 
-- Hu Z, Cingiler O, Bohm C, Albantakis L (2025) From function to implementation:
-  exploring degeneracy in evolved artificial agents. *Neural Computation*
-  37(9):1677–1708. https://doi.org/10.1162/neco.a.19
-- Albantakis L, Marshall W, Hoel E, Tononi G (2019) What caused what? A
-  quantitative account of actual causation using dynamical causal networks.
-  *Entropy* 21(5):459. https://doi.org/10.3390/e21050459
-- Albantakis L (2021) Quantifying the autonomy of structurally diverse automata:
-  a comparison of candidate measures. *Entropy* 23(11):1415.
-  https://doi.org/10.3390/e23111415 —
-  [autonomy toolbox](https://github.com/Albantakis/autonomy)
-- Keramati M, Gutkin B (2014) Homeostatic reinforcement learning for integrating
-  reward collection and physiological stability. *eLife* 3:e04811.
-- Sterling P (2012) Allostasis: a model of predictive regulation.
-  *Physiology & Behavior* 106(1):5–15.
-- Hintze A et al. (2017) Markov brains: a technical introduction.
-  arXiv:1709.05601.
-- Ashby WR (1952) *Design for a Brain: The Origin of Adaptive Behaviour*.
-  Chapman & Hall.
+```bibtex
+@article{SataryDizaji2026Wanting,
+  author  = {Satary Dizaji, Aslan},
+  title   = {Wanting what is needed: degeneracy and mechanistic underdetermination in homeostatic and allostatic motivation},
+  journal = {Biological Cybernetics},
+  year    = {2026},
+  note    = {Submitted manuscript; code and data available at https://github.com/aslansd/Homeostasis-Allostasis-Degeneracy}
+}
+```
+
+---
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+This repository is released under the MIT License unless otherwise noted. See `LICENSE` for details.
