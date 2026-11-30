@@ -74,26 +74,6 @@ The self-contained actual-causation engine was validated link by link against **
 
 ---
 
-## Repository Structure
-
-```text
-Homeostasis-Allostasis-Degeneracy/
-├── Homeostasis_Allostasis_Degeneracy_v2_2.ipynb   # Complete self-contained simulation, analysis, & plotting notebook
-├── outputs_v2/                                    # Generated vector figures, checkpoints, and summary tables
-│   ├── fig1_schematic.pdf                         # Fig. 1: HomeoTrack task & 11-node Markov brain schematic
-│   ├── fig2_evolution_allostasis.pdf              # Fig. 2: Fitness trajectories & population-averaged anticipation
-│   ├── fig3_mechanisms.pdf                        # Fig. 3: Autonomy A_k^S, MMI, metabolic survival, L1^row
-│   ├── fig4_causal_decoupling.pdf                 # Fig. 4: Need-conditioned profile, A-I heatmap, decoupling scatter
-│   └── evolved_records_paper_v2_n30_g500.pkl      # Saved checkpoint of all 120 evolved genomes & metrics
-├── manuscript/                                    # LaTeX manuscript sources
-│   ├── manuscript.tex                             # Self-contained XeLaTeX/LuaLaTeX/pdfLaTeX version
-│   ├── sn-article.tex                             # Springer Nature (sn-jnl) submission version
-│   └── sn-bibliography.bib                        # BibTeX references
-└── README.md
-```
-
----
-
 ## Reproduction Instructions
 
 ### Requirements
@@ -110,25 +90,9 @@ pip install numpy scipy pandas matplotlib networkx jupyter
 ### Running the Notebook
 1. Launch Jupyter:
    ```bash
-   jupyter notebook Homeostasis_Allostasis_Degeneracy_v2_2.ipynb
+   jupyter notebook Homeostasis_Allostasis_Degeneracy_v2.ipynb
    ```
-2. **Fast reproduction from checkpoint:** If `outputs_v2/evolved_records_paper_v2_n30_g500.pkl` is present, the analysis and plotting cells load the 120 evolved genomes directly and regenerate all tables, statistics, and publication PDFs (`fig1`–`fig4`) in seconds.
-3. **Full de novo evolution:** Run all cells from scratch (or delete/rename the checkpoint file) to re-evolve all 120 runs across the 4 conditions using the fixed deterministic seeds recorded in the notebook.
-
-### Compiling the Manuscript
-* **Standalone compilation** (works with `xelatex`, `lualatex`, or `pdflatex` without external `.cls` or `.bib` files; automatically embeds PDFs from `./` or `outputs_v2/`):
-  ```bash
-  xelatex manuscript.tex
-  xelatex manuscript.tex
-  ```
-* **Springer Nature (`sn-jnl`) compilation:** Place `sn-article.tex`, `sn-bibliography.bib`, `sn-jnl.cls`, `sn-basic.bst`, and the `outputs_v2/` figures together and run:
-  ```bash
-  pdflatex sn-article
-  bibtex sn-article
-  pdflatex sn-article
-  pdflatex sn-article
-  ```
-
+   
 ---
 
 ## Citation
